@@ -82,6 +82,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--mut)}
 <label>Nome de usuário</label><input id="regUser" autocomplete="username" placeholder="Seu usuário">
 </div>
 <label>E-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="voce@email.com">
+<label>@ do Instagram (para análise personalizada)</label><input id="authInsta" placeholder="@seuusuario">
 <label>Senha</label><input id="authPass" type="password" autocomplete="current-password" placeholder="Sua senha">
 <button class="btn" id="authBtn" style="width:100%;margin-top:18px">Entrar</button>
 <div id="authErr" style="color:var(--red);margin-top:10px;font-weight:700"></div>
@@ -92,7 +93,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--mut)}
 <button class="btn btn2" id="logout" style="margin-top:14px">Sair</button>
 </div></section>
 
-<section id="ferramenta"><h2>Ferramenta de análise</h2>
+<section id="ferramenta"><div class="card" id="gate" style="text-align:center"><h3>🔒 Faça login para usar as ferramentas</h3><p class="small" style="margin:8px 0 14px">Registre-se ou entre na sua conta para analisar vídeos e ver seu histórico.</p><a class="btn" href="#conta">Entrar / Registrar</a></div><div id="toolWrap" style="display:none"><h2>Ferramenta de análise</h2>
 <p class="lead">O vídeo é analisado localmente. Só o resultado entra no histórico.</p>
 <div class="card">
 <label>Vídeo curto (mp4, mov ou webm · até 200 MB · até 180s)</label>
@@ -114,7 +115,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--mut)}
 <div class="card" id="prog"><h3>Analisando...</h3>
 <div class="track" style="margin-top:12px"><div class="fill" id="progFill"></div></div>
 <p class="small" id="progTxt" style="margin-top:8px">Preparando</p></div>
-</section>
+</div></section>
 
 <section id="resultado"><div id="result">
 <h2>Resultado</h2><p class="lead">Estimativa de qualidade de retenção. Não é garantia de alcance.</p>
@@ -172,10 +173,10 @@ function renderAuth(){
  var u=currentUser();
  $('authCard').style.display=u?'none':'block';
  $('userCard').style.display=u?'block':'none';
- if(u){$('userName').textContent=u.user;$('userEmail').textContent=u.email;
+ if(u){$('userName').textContent=u.user;$('userEmail').textContent=u.email+(u.insta?' · Instagram '+u.insta:'');
   $('navAuth').textContent='Olá, '+u.user}
  else $('navAuth').textContent='Entrar';
- renderHist();
+ $('gate').style.display=u?'none':'block';$('toolWrap').style.display=u?'block':'none';renderHist();
 }
 $('authBtn').onclick=async function(){
  var email=$('authEmail').value.trim().toLowerCase(),pass=$('authPass').value;
@@ -187,11 +188,11 @@ $('authBtn').onclick=async function(){
  if(authMode==='reg'){
   if(user.length<3){$('authErr').textContent='Usuário precisa de pelo menos 3 caracteres.';return}
   if(users[email]){$('authErr').textContent='Esse e-mail já tem conta. Faça login.';return}
-  users[email]={user:user,pass:hp};store('h4v_users',users);
-  store('h4v_session',{user:user,email:email});
+  users[email]={user:user,pass:hp,insta:$('authInsta').value.trim()};store('h4v_users',users);
+  store('h4v_session',{user:user,email:email,insta:users[email].insta||''});
  }else{
   if(!users[email]||users[email].pass!==hp){$('authErr').textContent='E-mail ou senha incorretos.';return}
-  store('h4v_session',{user:users[email].user,email:email});
+  store('h4v_session',{user:users[email].user,email:email,insta:users[email].insta||$('authInsta').value.trim()});
  }
  $('authPass').value='';renderAuth();
 };
@@ -343,7 +344,7 @@ function render(score,parts,fs,dur,cpm,wpm){
  if(parts['Texto na tela']<65)checks.push('Texto grande na tela, fora das bordas da interface.');
  if(parts['Vibrância de cor']<65)checks.push('Aumente luz e contraste; vídeo lavado perde no feed.');
  if(parts['Formato 9:16']<65)checks.push('Exporte em 1080x1920 (9:16), sem barras pretas.');
- checks.push('Responda comentários na primeira hora e fixe uma pergunta.');
+ var u2=currentUser();if(u2&&u2.insta)checks.push('Perfil '+u2.insta+': poste no horário em que seus seguidores estão ativos e responda comentários na primeira hora.');checks.push('Responda comentários na primeira hora e fixe uma pergunta.');
  $('checklist').innerHTML=checks.map(function(x){return '<li>☐ '+x+'</li>'}).join('');
  var u=currentUser(),key='h4v_hist_'+(u?u.email:'visitante');
  var hist=store(key)||[];
