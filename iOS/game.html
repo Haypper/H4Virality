@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>H4Virality — Preditor de Viralidade</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#05070d;--card:#0b101c;--line:#1c2a44;--txt:#e8eefc;--mut:#8fa3c8;--grn:#22ff88;--cyn:#22d3ee;--pur:#a855f7;--yel:#facc15;--red:#f87171}
+body{background:radial-gradient(900px 500px at 80% -10%,#10251a,transparent),radial-gradient(800px 500px at 0% 0%,#1b1030,transparent),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 90px);max-width:880px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#052e16,#14532d);border:2px solid var(--grn);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--grn);font-size:19px;box-shadow:0 0 22px rgba(34,255,136,.35)}
+h1{font-size:28px;letter-spacing:.5px}h1 span{color:var(--grn)}
+.sub{color:var(--mut);font-size:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card h2{font-size:17px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-weight:700}
+input,textarea,select{width:100%;background:#070b14;border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:14px;font-size:16px}
+textarea{min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.btn{width:100%;border:0;border-radius:14px;padding:17px;font-size:18px;font-weight:900;background:linear-gradient(90deg,#16a34a,var(--grn));color:#04150a;margin-top:16px;cursor:pointer;min-height:58px}
+.btn:disabled{opacity:.5}
+.btn2{background:#0f1a2e;color:var(--cyn);border:1px solid var(--line)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.checks label{display:flex;gap:8px;align-items:center;background:#070b14;border:1px solid var(--line);border-radius:10px;padding:11px;margin:0;color:var(--txt);font-size:14px}
+.checks input{width:20px;height:20px}
+#prog{display:none}#progBar{height:12px;background:#0f1a2e;border-radius:99px;overflow:hidden}
+#progFill{height:100%;width:0;background:linear-gradient(90deg,var(--cyn),var(--grn));transition:width .3s}
+#progTxt{color:var(--mut);font-size:14px;margin-top:8px}
+#result{display:none}
+.scoreWrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.dial{width:168px;height:168px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#070b14;border:8px solid var(--grn);box-shadow:0 0 34px rgba(34,255,136,.25)}
+.dial b{font-size:46px}.dial small{color:var(--mut)}
+.verdict{flex:1;min-width:220px}.verdict h3{font-size:22px;margin-bottom:6px}.verdict p{color:var(--mut);line-height:1.5}
+.bar{margin:10px 0}.bar .lab{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.track{height:10px;background:#0f1a2e;border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyn),var(--grn))}
+ul{list-style:none}li{padding:10px 0;border-bottom:1px solid var(--line);line-height:1.45}
+li:last-child{border-bottom:0}
+.tag{display:inline-block;background:#0f1a2e;border:1px solid var(--line);border-radius:99px;padding:7px 12px;margin:4px 4px 0 0;font-size:14px}
+.copy{float:right;background:#052e16;color:var(--grn);border:1px solid var(--grn);border-radius:9px;padding:7px 12px;font-weight:800;cursor:pointer}
+.plat{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
+canvas{width:100%;height:150px;background:#070b14;border-radius:12px}
+.sim label{display:flex;gap:10px;align-items:center;color:var(--txt);font-size:15px;background:#070b14;border:1px solid var(--line);padding:12px;border-radius:11px;margin:8px 0}
+.sim input{width:20px;height:20px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(5,7,13,.94);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 8px calc(env(safe-area-inset-bottom) + 10px);z-index:9}
+nav button{background:none;border:0;color:var(--mut);font-size:13px;font-weight:800;min-width:70px;min-height:48px;cursor:pointer}
+nav button.on{color:var(--grn)}
+.histItem{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+#err{color:var(--red);font-size:13px;margin-top:8px}
+video{width:100%;max-height:320px;border-radius:14px;background:#000;display:none;margin-top:12px}
+.small{color:var(--mut);font-size:13px;line-height:1.5}
+</style></head><body>
+<header><div class="logo">H4</div><div><h1>H4<span>Virality</span></h1><div class="small">Preditor de viralidade · © H4YZ1N</div></div></header>
+<p class="sub">Envie o vídeo ou cole o link/texto. A análise roda no seu aparelho, sem chave e sem enviar seu vídeo pra servidor.</p>
+
+<section id="viewHome">
+<div class="card"><h2>🎬 Nova análise</h2>
+<label>Vídeo do aparelho (opcional, análise real de duração/formato/movimento)</label>
+<input type="file" id="file" accept="video/*">
+<video id="preview" controls playsinline muted></video>
+<label>Link do vídeo (TikTok / Reels / Shorts) — opcional</label>
+<input id="link" placeholder="Cole o link aqui">
+<label>Título / hook falado nos 3 primeiros segundos *</label>
+<input id="title" placeholder="Ex.: 3 erros que matam seu vídeo">
+<label>Legenda completa</label>
+<textarea id="caption" placeholder="Cole a legenda com hashtags..."></textarea>
+<div class="row">
+<div><label>Plataforma alvo</label><select id="platform">
+<option>TikTok</option><option>Instagram Reels</option><option>YouTube Shorts</option><option>Facebook Reels</option></select></div>
+<div><label>Nicho</label><select id="niche">
+<option>Games</option><option>Humor</option><option>Tecnologia</option><option>Fitness</option><option>Motivação</option><option>Música</option><option>Negócios</option><option>Outro</option></select></div>
+<div><label>Duração (segundos)</label><input id="duration" type="number" min="1" max="600" placeholder="Ex.: 27"></div>
+<div><label>Horário que pretende postar</label><input id="hour" type="time" value="19:00"></div>
+</div>
+<label>Checklist do vídeo</label>
+<div class="checks">
+<label><input type="checkbox" id="ckFace"> Rosto na tela</label>
+<label><input type="checkbox" id="ckText"> Texto grande na tela</label>
+<label><input type="checkbox" id="ckCap"> Legenda palavra a palavra</label>
+<label><input type="checkbox" id="ckAudio"> Áudio em alta</label>
+<label><input type="checkbox" id="ckLoop"> Final conecta com o começo</label>
+<label><input type="checkbox" id="ckCut"> Cortes a cada 2–4s</label>
+</div>
+<button class="btn" id="analyze">🚀 Analisar viralidade</button>
+<div id="err"></div>
+</div>
+
+<div class="card" id="prog"><h2>Analisando...</h2><div id="progBar"><div id="progFill"></div></div><div id="progTxt">Preparando</div></div>
+
+<div id="result">
+<div class="card"><div class="scoreWrap">
+<div class="dial" id="dial"><b id="scoreNum">0</b><small>/ 100 viralidade</small></div>
+<div class="verdict"><h3 id="verdictTitle"></h3><p id="verdictTxt"></p>
+<p class="small" id="reachTxt" style="margin-top:8px"></p></div>
+</div></div>
+
+<div class="card"><h2>🧬 DNA do conteúdo</h2><div id="bars"></div></div>
+<div class="card"><h2>📈 Curva de retenção estimada</h2><canvas id="curve" width="760" height="300"></canvas>
+<p class="small" id="curveTxt"></p></div>
+<div class="card"><h2>✅ Pontos fortes</h2><ul id="strengths"></ul></div>
+<div class="card"><h2>🔧 Correções prioritárias</h2><ul id="fixes"></ul></div>
+<div class="card"><h2>🪝 Hooks alternativos (ranqueados)</h2><ul id="hooks"></ul></div>
+<div class="card"><h2>✍️ Legenda otimizada <button class="copy" data-copy="optCaption">Copiar</button></h2>
+<p id="optCaption" style="line-height:1.6;white-space:pre-wrap"></p>
+<h2 style="margin-top:18px">🏷️ Hashtags <button class="copy" data-copy="tags">Copiar</button></h2><div id="tags"></div></div>
+<div class="card"><h2>📱 Plataformas</h2><div id="plats"></div>
+<p class="small" id="bestTime" style="margin-top:10px"></p></div>
+<div class="card sim"><h2>🎛️ Simulador de edições</h2>
+<label><input type="checkbox" class="simCk" value="4"> Encurtar abertura em 1,2s (+4)</label>
+<label><input type="checkbox" class="simCk" value="5"> Legenda palavra a palavra destacada (+5)</label>
+<label><input type="checkbox" class="simCk" value="3"> Áudio em alta a 15% do volume (+3)</label>
+<label><input type="checkbox" class="simCk" value="4"> Corte/zoom no ponto de queda (+4)</label>
+<label><input type="checkbox" class="simCk" value="3"> Capa com texto grande (+3)</label>
+<p style="font-size:20px;font-weight:900;margin-top:12px">Score simulado: <span id="simScore" style="color:var(--grn)"></span></p></div>
+<button class="btn btn2" id="again">↻ Nova análise</button>
+</div>
+</section>
+
+<section id="viewHist" style="display:none"><div class="card"><h2>🗂️ Histórico</h2><div id="histList"></div>
+<button class="btn btn2" id="clearHist">Apagar histórico</button></div></section>
+
+<section id="viewTips" style="display:none"><div class="card"><h2>💡 Regras que viralizam</h2><ul>
+<li><b>Retenção manda:</b> mire 70%+ assistido e replay. Like é métrica fraca.</li>
+<li><b>0–3s:</b> hook visual + falado. Sem começo lento.</li>
+<li><b>Texto na tela sempre:</b> muita gente assiste sem som.</li>
+<li><b>Um vídeo = uma ideia.</b> Duas ideias, dois vídeos.</li>
+<li><b>Primeira hora:</b> responda comentários e fixe uma pergunta.</li>
+<li><b>Reaproveite:</b> mesmo tema, hook novo. Viral se repete com variação.</li>
+<li><b>Evite:</b> marca d'água de outra plataforma e vídeo borrado.</li>
+</ul></div></section>
+
+<nav>
+<button data-view="viewHome" class="on">🏠<br>Início</button>
+<button data-view="viewHist">🗂️<br>Histórico</button>
+<button data-view="viewTips">💡<br>Dicas</button>
+</nav>
+
+<script>
+window.onerror=function(m){var e=document.getElementById('err');if(e)e.textContent='Erro: '+m};
+function $(id){return document.getElementById(id)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var videoMeta=null,lastScore=0;
+$('file').addEventListener('change',function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ if(f.type.indexOf('video')!==0){$('err').textContent='Arquivo não é vídeo.';return}
+ $('err').textContent='';
+ var url=URL.createObjectURL(f),v=$('preview');v.src=url;v.style.display='block';
+ v.onloadedmetadata=function(){
+  videoMeta={duration:v.duration,w:v.videoWidth,h:v.videoHeight,size:f.size,name:f.name};
+  $('duration').value=Math.round(v.duration);
+  if(!$('title').value)$('title').value=f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ');
+ };
+});
+document.querySelectorAll('nav button').forEach(function(b){
+ b.onclick=function(){
+  document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});
+  b.classList.add('on');
+  ['viewHome','viewHist','viewTips'].forEach(function(id){$(id).style.display=id===b.dataset.view?'block':'none'});
+  if(b.dataset.view==='viewHist')renderHist();
+  window.scrollTo(0,0);
+ }});
+function sampleMotion(){
+ return new Promise(function(resolve){
+  var v=$('preview');
+  if(!videoMeta||!v.duration){resolve(null);return}
+  var c=document.createElement('canvas');c.width=64;c.height=96;
+  var g=c.getContext('2d'),frames=[],times=[0.05,0.2,0.4,0.6,0.8,0.95],i=0;
+  function next(){
+   if(i>=times.length){
+    var diffs=[];
+    for(var k=1;k<frames.length;k++){var s=0;
+     for(var p=0;p<frames[k].length;p+=16)s+=Math.abs(frames[k][p]-frames[k-1][p]);
+     diffs.push(s/(frames[k].length/16))}
+    resolve({motion:diffs});return}
+   v.currentTime=Math.min(v.duration-0.05,v.duration*times[i]);
+   v.onseeked=function(){try{g.drawImage(v,0,0,64,96);
+    frames.push(g.getImageData(0,0,64,96).data)}catch(e){frames.push(new Uint8ClampedArray(64*96*4))}
+    i++;next()};
+   setTimeout(function(){if(v.onseeked){v.onseeked=null;i++;next()}},900);
+  }
+  next();
+ });
+}
+var POWER=['segredo','ninguém','nunca','pior','melhor','grátis','agora','erro','pare','chocante','impossível','proibido','verdade','antes que','testei','quase desisti','você faz errado'];
+function textScore(t){
+ t=(t||'').toLowerCase();var s=42;
+ if(/\d/.test(t))s+=14;
+ if(t.indexOf('?')>=0)s+=8;
+ POWER.forEach(function(w){if(t.indexOf(w)>=0)s+=7});
+ if(t.length>=18&&t.length<=70)s+=12;else if(t.length>110)s-=10;
+ if(/^(oi|olá|fala|bom dia|e aí)/.test(t))s-=18;
+ return clamp(s,5,98);
+}
+function analyze(){
+ var title=$('title').value.trim(),caption=$('caption').value.trim(),link=$('link').value.trim();
+ if(!title&&!caption&&!link&&!videoMeta){
+  $('err').textContent='Preencha o título/hook, cole um link ou envie um vídeo.';return}
+ $('err').textContent='';
+ if(!title)title=caption.split('\n')[0]||'Meu vídeo';
+ var dur=parseFloat($('duration').value)||(videoMeta?videoMeta.duration:27);
+ var hour=parseInt(($('hour').value||'19:00').split(':')[0],10);
+ var platform=$('platform').value,niche=$('niche').value;
+ var tags=(caption.match(/#[\wÀ-ÿ]+/g)||[]);
+ var hook=textScore(title);
+ var emotion=clamp(textScore(title+' '+caption)*0.85+($('ckFace').checked?10:0),5,98);
+ var format=55;
+ if(videoMeta&&videoMeta.h>videoMeta.w)format+=28;
+ else if(videoMeta)format-=8;else format+=14;
+ if(dur>=7&&dur<=34)format+=17;else if(dur<=60)format+=6;else format-=16;
+ if($('ckText').checked)format+=6;if($('ckCap').checked)format+=6;
+ format=clamp(format,5,98);
+ var discovery=48;
+ if(tags.length>=3&&tags.length<=8)discovery+=26;else if(tags.length>15)discovery-=14;else if(tags.length===0)discovery-=8;
+ if($('ckAudio').checked)discovery+=14;
+ if(/@/.test(caption))discovery+=6;
+ discovery=clamp(discovery,5,98);
+ var peak=(platform==='YouTube Shorts')?20:19;
+ var timing=clamp(Math.round(100*Math.exp(-Math.pow(hour-peak,2)/18)),18,98);
+ var cta=38;
+ if(/(comenta|salva|compartilha|segue|manda pra|qual|você prefere)/i.test(caption))cta+=34;
+ if(caption.indexOf('?')>=0)cta+=14;
+ if($('ckLoop').checked)cta+=12;
+ cta=clamp(cta,5,98);
+ var pacing=clamp(52+($('ckCut').checked?24:0)+(dur<=34?14:dur>60?-18:2),5,98);
+ return{title:title,caption:caption,dur:dur,hour:hour,platform:platform,niche:niche,tags:tags,
+  parts:{Gancho:Math.round(hook),Emoção:Math.round(emotion),Formato:Math.round(format),
+  Descoberta:Math.round(discovery),Horário:timing,CTA:Math.round(cta),Ritmo:Math.round(pacing)}};
+}
+function totalScore(p){
+ return Math.round(p.Gancho*0.25+p.Emoção*0.17+p.Formato*0.15+p.Descoberta*0.14+p.Horário*0.12+p.CTA*0.09+p.Ritmo*0.08);
+}
+function hooksFor(title,niche){
+ var tema=title.replace(/[?.!]+$/,'').toLowerCase();
+ return[
+  '99% erra nisso: '+tema,
+  '3 erros que matam seu resultado em '+niche.toLowerCase(),
+  'Ninguém te conta isso sobre '+tema,
+  'Pare de fazer isso agora ('+tema+')',
+  'Testei por 7 dias: '+tema,
+  'Parece impossível, mas olha isso',
+  'Antes que apaguem: '+tema,
+  'Você faz isso errado e nem percebe'
+ ].map(function(h){return{h:h,s:textScore(h)}}).sort(function(a,b){return b.s-a.s}).slice(0,5);
+}
+function tagsFor(niche,title){
+ var base={Games:['#games','#xbox','#gameplay','#gamerbr'],Humor:['#humor','#comedia','#engracado','#meme'],
+ Tecnologia:['#tecnologia','#ia','#dicastech','#inovacao'],Fitness:['#fitness','#treino','#saude','#academia'],
+ 'Motivação':['#motivacao','#foco','#disciplina','#mentalidade'],'Música':['#musica','#som','#playlist','#musicanova'],
+ 'Negócios':['#negocios','#empreendedorismo','#marketing','#vendas'],Outro:['#dicas','#aprenda','#conteudo','#brasil']};
+ return (base[niche]||base.Outro).concat(['#h4yz1n']);
+}
+function drawCurve(score,dur,motion){
+ var c=$('curve'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+ g.strokeStyle='#1c2a44';g.lineWidth=1;
+ for(var i=1;i<4;i++){g.beginPath();g.moveTo(0,c.height*i/4);g.lineTo(c.width,c.height*i/4);g.stroke()}
+ var pts=[];
+ for(var x=0;x<=40;x++){
+  var t=x/40,base=100-t*(118-score)*0.62;
+  var dip=Math.exp(-Math.pow(t-0.62,2)/0.012)*(score<75?17:9);
+  var mot=motion&&motion.length?motion[Math.min(motion.length-1,Math.floor(t*motion.length))]/8:0;
+  pts.push(clamp(base-dip+mot,8,100));
+ }
+ g.beginPath();g.strokeStyle='#22ff88';g.lineWidth=4;
+ pts.forEach(function(y,i){var px=i/40*c.width,py=c.height-(y/100)*(c.height-24)-8;
+  if(i===0)g.moveTo(px,py);else g.lineTo(px,py)});
+ g.stroke();
+ var minI=pts.indexOf(Math.min.apply(null,pts.slice(8,34)))+8;
+ var riskSec=Math.max(3,Math.round(dur*minI/40));
+ $('curveTxt').textContent='Maior risco de queda perto dos '+riskSec+'s. Coloque um corte, zoom ou virada ali.';
+ return riskSec;
+}
+function render(a,motion){
+ var score=totalScore(a.parts);lastScore=score;
+ $('result').style.display='block';
+ $('scoreNum').textContent=score;
+ var col=score>=80?'#22ff88':score>=60?'#a3e635':score>=40?'#facc15':'#f87171';
+ $('dial').style.borderColor=col;$('dial').style.boxShadow='0 0 34px '+col+'55';
+ var faixa=score>=80?'🔥 Alto potencial viral':score>=60?'✅ Bom potencial':score>=40?'⚠️ Potencial médio':'🧊 Fraco por enquanto';
+ $('verdictTitle').textContent=faixa;
+ var weakest=Object.keys(a.parts).sort(function(x,y){return a.parts[x]-a.parts[y]})[0];
+ $('verdictTxt').textContent='“'+a.title+'” em '+a.platform+' ('+Math.round(a.dur)+'s). Maior gargalo: '+weakest+' ('+a.parts[weakest]+'/100). Corrigir isso rende mais que qualquer hashtag.';
+ var mult=score>=80?'3–8×':score>=60?'1,8–3,5×':score>=40?'0,8–1,8×':'0,3–0,9×';
+ $('reachTxt').textContent='Alcance estimado: '+mult+' a média do perfil (estimativa, não garantia).';
+ $('bars').innerHTML=Object.keys(a.parts).map(function(k){
+  return '<div class="bar"><div class="lab"><span>'+k+'</span><b>'+a.parts[k]+'/100</b></div><div class="track"><div class="fill" style="width:'+a.parts[k]+'%"></div></div></div>'}).join('');
+ var risk=drawCurve(score,a.dur,motion);
+ var strong=[],fixes=[];
+ Object.keys(a.parts).forEach(function(k){
+  if(a.parts[k]>=72)strong.push('✅ <b>'+k+'</b> forte ('+a.parts[k]+'/100) — mantenha.');
+  if(a.parts[k]<62)fixes.push(k)});
+ var fixTxt={Gancho:'Reescreva os 3 primeiros segundos com número, pergunta ou segredo. Sem “oi gente”.',
+  'Emoção':'Adicione contraste/urgência real: pior, melhor, nunca, antes que apaguem.',
+  Formato:'Vertical 9:16, 15–34s, texto grande fora das bordas da interface.',
+  Descoberta:'Use 3–5 hashtags do nicho e áudio em alta que combine com o tema.',
+  'Horário':'Poste 30–60 min antes do pico: '+a.platform+' rende 18h–21h (BR).',
+  CTA:'Termine com uma pergunta ou “salva pra não perder”. Um CTA só.',
+  Ritmo:'Corte a cada 2–4s e coloque uma virada perto dos '+risk+'s.'};
+ $('strengths').innerHTML=(strong.length?strong:['Nenhum ponto acima de 72 ainda — foque nas correções abaixo.']).map(function(s){return '<li>'+s+'</li>'}).join('');
+ $('fixes').innerHTML=(fixes.length?fixes.map(function(k){return '<li>🔧 <b>'+k+'</b> ('+a.parts[k]+'/100): '+fixTxt[k]+'</li>'}):['<li>Sem correção crítica. Poste e responda comentários na primeira hora.</li>']).join('');
+ $('hooks').innerHTML=hooksFor(a.title,a.niche).map(function(x,i){
+  return '<li><b>'+(i+1)+'.</b> '+x.h+' <span class="tag">'+x.s+'/100</span></li>'}).join('');
+ var tg=tagsFor(a.niche,a.title);
+ $('optCaption').textContent=a.title+'\n\nSalva pra não perder e comenta: você faria diferente?\n'+tg.join(' ');
+ $('tags').innerHTML=tg.map(function(t){return '<span class="tag">'+t+'</span>'}).join('');
+ var plats=['TikTok','Instagram Reels','YouTube Shorts','Facebook Reels'].map(function(p,i){
+  var adj=p===a.platform?4:(i===0?2:i===1?0:-3);
+  return{p:p,s:clamp(score+adj,5,99)}}).sort(function(x,y){return y.s-x.s});
+ $('plats').innerHTML=plats.map(function(x,i){
+  return '<div class="plat"><span>'+(i===0?'🏆 ':'')+x.p+'</span><b>'+x.s+'% compatível</b></div>'}).join('');
+ $('bestTime').textContent='⏰ Melhor janela: 18h–21h dias úteis · fim de semana 9h–13h. Os 30 primeiros minutos decidem a entrega inicial.';
+ $('simScore').textContent=score+'/100';
+ document.querySelectorAll('.simCk').forEach(function(c){c.checked=false;
+  c.onchange=function(){var add=0;document.querySelectorAll('.simCk:checked').forEach(function(x){add+=parseInt(x.value,10)});
+   $('simScore').textContent=clamp(lastScore+add,0,100)+'/100 (+'+add+')'}});
+ var hist=store('h4virality')||[];
+ hist.unshift({title:a.title,score:score,platform:a.platform,at:new Date().toLocaleString('pt-BR')});
+ store('h4virality',hist.slice(0,30));
+ $('result').scrollIntoView({behavior:'smooth'});
+}
+$('analyze').onclick=function(){
+ var a=analyze();if(!a)return;
+ var btn=$('analyze');btn.disabled=true;
+ $('prog').style.display='block';$('result').style.display='none';
+ var steps=['Lendo formato e duração','Medindo movimento dos frames','Pontuando gancho e emoção','Comparando plataformas','Gerando hooks e legenda'];
+ var i=0;
+ function step(){
+  if(i<steps.length){$('progTxt').textContent=steps[i]+'...';
+   $('progFill').style.width=((i+1)/steps.length*100)+'%';i++;setTimeout(step,340);return}
+  sampleMotion().then(function(m){
+   $('prog').style.display='none';btn.disabled=false;
+   render(a,m?m.motion:null);
+  });
+ }
+ step();
+};
+$('again').onclick=function(){$('result').style.display='none';window.scrollTo({top:0,behavior:'smooth'})};
+document.querySelectorAll('.copy').forEach(function(b){
+ b.onclick=function(){
+  var txt=$(b.dataset.copy).textContent;
+  function done(){b.textContent='Copiado ✓';setTimeout(function(){b.textContent='Copiar'},1400)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(done);
+  else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+   ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+ }});
+function renderHist(){
+ var hist=store('h4virality')||[];
+ $('histList').innerHTML=hist.length?hist.map(function(h){
+  return '<div class="histItem"><span>'+h.title+'<br><small class="small">'+h.platform+' · '+h.at+'</small></span><b style="color:var(--grn)">'+h.score+'</b></div>'}).join('')
+  :'<p class="small">Nenhuma análise ainda.</p>';
+}
+$('clearHist').onclick=function(){store('h4virality',[]);renderHist()};
+</script></body></html>
