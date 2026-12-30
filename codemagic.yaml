@@ -1,0 +1,18 @@
+workflows:
+  h4virality-ios:
+    name: H4Virality iOS IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    scripts:
+      - name: Build IPA
+        script: |
+          set -e
+          mkdir -p Payload/H4Virality.app
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          swiftc -parse-as-library -O -target arm64-apple-ios16.0 -sdk "$SDK" iOS/main.swift -o Payload/H4Virality.app/H4Virality
+          cp iOS/Info.plist Payload/H4Virality.app/
+          cp iOS/game.html Payload/H4Virality.app/
+          xcrun ibtool --compile Payload/H4Virality.app/LaunchScreen.storyboardc iOS/LaunchScreen.storyboard || true
+          zip -qr H4Virality-iOS-unsigned.ipa Payload
+    artifacts:
+      - H4Virality-iOS-unsigned.ipa
