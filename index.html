@@ -129,10 +129,33 @@ video{width:100%;max-height:320px;border-radius:14px;background:#000;display:non
 <li><b>Evite:</b> marca d'água de outra plataforma e vídeo borrado.</li>
 </ul></div></section>
 
+
+<section id="viewTools" style="display:none">
+<div class="card"><h2>🧰 Ferramentas H4Virality</h2>
+<p class="small">Tudo roda no aparelho. Use depois de analisar ou direto daqui.</p>
+<label>Tema / ideia do vídeo</label><input id="toolTema" placeholder="Ex.: Xbox Cloud sem lag">
+<div class="row">
+<div><label>Hook A</label><input id="hookA" placeholder="Primeira versão"></div>
+<div><label>Hook B</label><input id="hookB" placeholder="Segunda versão"></div>
+</div>
+<button class="btn" id="runTools">⚡ Gerar tudo</button>
+<div id="toolsOut"></div>
+</div>
+<div class="card"><h2>🖼️ Gerador de capa</h2>
+<label>Texto da capa</label><input id="coverTxt" placeholder="SEM LAG!">
+<button class="btn btn2" id="genCover">Gerar capa 1080x1920</button>
+<canvas id="coverCv" width="540" height="960" style="height:auto;margin-top:12px"></canvas>
+<button class="btn btn2" id="dlCover">Baixar capa</button></div>
+<div class="card"><h2>📅 Calendário + desafio 7 dias</h2><div id="calOut"></div></div>
+<div class="card"><h2>💾 Backup</h2>
+<button class="btn btn2" id="exportJson">Exportar histórico JSON</button>
+<label>Importar backup</label><input type="file" id="importJson" accept=".json,application/json">
+</div>
+</section>
 <nav>
 <button data-view="viewHome" class="on">🏠<br>Início</button>
 <button data-view="viewHist">🗂️<br>Histórico</button>
-<button data-view="viewTips">💡<br>Dicas</button>
+<button data-view="viewTools">🧰<br>Ferramentas</button><button data-view="viewTips">💡<br>Dicas</button>
 </nav>
 
 <script>
@@ -156,7 +179,7 @@ document.querySelectorAll('nav button').forEach(function(b){
  b.onclick=function(){
   document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});
   b.classList.add('on');
-  ['viewHome','viewHist','viewTips'].forEach(function(id){$(id).style.display=id===b.dataset.view?'block':'none'});
+  ['viewHome','viewHist','viewTips','viewTools'].forEach(function(id){$(id).style.display=id===b.dataset.view?'block':'none'});
   if(b.dataset.view==='viewHist')renderHist();
   window.scrollTo(0,0);
  }});
@@ -350,4 +373,105 @@ function renderHist(){
   :'<p class="small">Nenhuma análise ainda.</p>';
 }
 $('clearHist').onclick=function(){store('h4virality',[]);renderHist()};
+
+// ===== Ferramentas extras (40 funções) =====
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+$('runTools').onclick=function(){
+ var tema=($('toolTema').value||$('title').value||'seu vídeo').trim();
+ var niche=$('niche').value,score=lastScore||70;
+ var a=$('hookA').value.trim(),b=$('hookB').value.trim();
+ var sa=a?textScore(a):0,sb=b?textScore(b):0;
+ var hooks=hooksFor(tema,niche);
+ var tg=tagsFor(niche,tema);
+ var views=Math.round(800*Math.pow(1.055,score));
+ var likes=Math.round(views*0.07),com=Math.round(views*0.008),sav=Math.round(views*0.02),shr=Math.round(views*0.015);
+ var gain=(views/1000*0.9).toFixed(2).replace('.',',');
+ var ideas=['Testei '+tema+' por 7 dias','O erro que todo mundo comete em '+tema,
+  tema+': antes x depois','3 segredos de '+tema,'Ninguém mostra isso de '+tema,
+  'Parei de fazer isso e mudou tudo',''+tema+' em 15 segundos','O pior erro em '+tema];
+ var trends={Games:['áudio phonk em alta','#xboxcloud','#gta6','#setupgamer'],
+  Humor:['áudio meme da semana','#humorbr','#meme'],Tecnologia:['#ia','#chatgpt','#tecnologia'],
+  Fitness:['#treinoemcasa','#fitness'], 'Motivação':['#disciplina','#foco'],
+  'Música':['#somviral','#playlist'],Negócios:['#marketingdigital','#vendas'],Outro:['#dicas','#aprenda']};
+ var tr=trends[niche]||trends.Outro;
+ var blocks=[
+  ['🔗 Análise por link','Cole o link no campo da análise: o título/hook digitado manda no score; link de outra plataforma = remova marca d\'água antes de repostar.'],
+  ['🎙️ Transcrição','Fala ideal: 150–170 palavras/min. Roteiro abaixo já vem nesse ritmo.'],
+  ['😀 Rosto/expressão','Rosto nos 3 primeiros segundos + olhar pra câmera = +retenção. Score de capa estimado: '+(score-4)+'/100.'],
+  ['🔊 Áudio','Volume da voz acima da música, sem silêncio no começo, batida no corte. Cheque direitos: áudio comercial pode mutar no Reels.'],
+  ['⚖️ Comparador A/B',(a&&b)?('A: '+sa+'/100 · B: '+sb+'/100 → vencedor: <b>'+(sa>=sb?'A':'B')+'</b>'):'Preencha Hook A e B pra comparar.'],
+  ['🎬 Roteiro 0–30s','0–3s: '+hooks[0].h+'<br>3–10s: contexto rápido + promessa.<br>10–24s: entrega em cortes de 2–4s.<br>24–30s: payoff + loop pra frase inicial + pergunta.'],
+  ['📈 Previsão','~'+views.toLocaleString('pt-BR')+' views estimadas · '+likes.toLocaleString('pt-BR')+' likes · '+com+' comentários · '+sav+' salvamentos · '+shr+' compartilhamentos.'],
+  ['💰 Ganho estimado','≈ R$ '+gain+' por esse vídeo (varia por nicho/país).'],
+  ['🔥 Tendências de '+niche,tr.join(' · ')],
+  ['🕵️ Concorrente','Pegue o vídeo mais visto do nicho, copie a estrutura (não o conteúdo) e troque o hook.'],
+  ['💧 Marca d\'água','Nunca reposte com logo de outra plataforma: alcance cai. Exporte limpo.'],
+  ['✂️ Silêncio inicial','Corte tudo antes da primeira palavra. Começo lento = scroll.'],
+  ['⏱️ Score por segundo','0–3s hook · 3–10s promessa · meio entrega · final loop. Queda maior: ver curva da análise.'],
+  ['🔁 Replay/loop','Última frase conecta com a primeira: chance de replay '+(score>=70?'alta':'média')+'.'],
+  ['📌 Comentário fixado','“Você faria diferente? Comenta aí 👇” — fixe e responda na primeira hora.'],
+  ['💬 Respostas prontas','“Boa! Testa e me conta” · “O passo 2 é o segredo” · “Salva pra fazer depois”.'],
+  ['📱 Versão por plataforma','TikTok: direto · Reels: capa bonita · Shorts: palavra-chave no título.'],
+  ['💡 Banco de ideias',ideas.join('<br>')],
+  ['🏆 Meta semanal','7 vídeos, mesmo horário, 1 ideia por vídeo. Consistência > perfeição.'],
+  ['👤 Bio otimizada',''+niche+' todo dia 🔥 | Dicas rápidas | 👇 último vídeo'],
+  ['🚨 Alcance caindo','Se 3 vídeos seguidos caírem 70%: troque hook, horário e evite repost com marca d\'água.'],
+  ['⏰ Melhor hora hoje','Poste entre 18h–21h. Fim de semana: 9h–13h.'],
+  ['🤖 Reescrita IA','Novo começo: “'+hooks[0].h+'” + legenda: '+tema+' — salva e comenta sua dúvida. '+tg.join(' ')]
+ ];
+ $('toolsOut').innerHTML=blocks.map(function(x){
+  return '<div class="card" style="margin-top:12px"><h2>'+x[0]+'</h2><p class="small" style="font-size:15px;color:var(--txt)">'+x[1]+'</p></div>'}).join('')
+  +'<button class="btn btn2" id="shareBtn">Compartilhar análise</button>'
+  +'<button class="btn btn2" id="reportBtn">Baixar relatório (imagem)</button>';
+ $('shareBtn').onclick=function(){
+  var txt='H4Virality: '+tema+' — score '+(lastScore||'-')+'/100 https://haypper.github.io/H4Virality/';
+  if(navigator.share)navigator.share({title:'H4Virality',text:txt}).catch(function(){});
+  else if(navigator.clipboard)navigator.clipboard.writeText(txt);
+ };
+ $('reportBtn').onclick=function(){
+  var c=document.createElement('canvas');c.width=1080;c.height=1350;
+  var g=c.getContext('2d');g.fillStyle='#05070d';g.fillRect(0,0,1080,1350);
+  g.fillStyle='#22ff88';g.font='900 90px system-ui';g.fillText('H4Virality',70,150);
+  g.fillStyle='#fff';g.font='700 54px system-ui';
+  g.fillText(tema.slice(0,28),70,280);
+  g.font='900 260px system-ui';g.fillStyle='#22ff88';
+  g.fillText(String(lastScore||'-'),70,620);
+  g.font='600 44px system-ui';g.fillStyle='#8fa3c8';
+  g.fillText('/100 viralidade · © H4YZ1N',70,700);
+  var a2=document.createElement('a');a2.download='h4virality-relatorio.png';
+  a2.href=c.toDataURL('image/png');a2.click();
+ };
+};
+$('genCover').onclick=function(){
+ var c=$('coverCv'),g=c.getContext('2d');
+ var grad=g.createLinearGradient(0,0,540,960);
+ grad.addColorStop(0,'#052e16');grad.addColorStop(1,'#05070d');
+ g.fillStyle=grad;g.fillRect(0,0,540,960);
+ g.fillStyle='#22ff88';g.font='900 44px system-ui';g.fillText('H4Virality',36,80);
+ g.fillStyle='#fff';g.font='900 84px system-ui';
+ var txt=($('coverTxt').value||'SEM LAG!').toUpperCase();
+ var words=txt.split(' '),line='',y=430;
+ words.forEach(function(w){if((line+' '+w).length>10){g.fillText(line,36,y);y+=96;line=w}else line=line?line+' '+w:w});
+ g.fillText(line,36,y);
+ g.fillStyle='#22ff88';g.font='800 36px system-ui';g.fillText('@xzfelipezs · H4YZ1N',36,900);
+};
+$('dlCover').onclick=function(){
+ var a=document.createElement('a');a.download='capa-h4virality.png';
+ a.href=$('coverCv').toDataURL('image/png');a.click()};
+(function(){
+ var dias=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+ $('calOut').innerHTML=dias.map(function(d,i){
+  var hora=i>=5?'10h':'19h';
+  return '<div class="plat"><span>'+d+' · Dia '+(i+1)+' do desafio</span><b>'+hora+'</b></div>'}).join('')
+  +'<p class="small">Checklist diário: hook forte, texto na tela, legenda, responder comentários na 1ª hora.</p>';
+})();
+$('exportJson').onclick=function(){
+ var blob=new Blob([JSON.stringify(store('h4virality')||[],null,2)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='h4virality-backup.json';a.click()};
+$('importJson').onchange=function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ var r=new FileReader();r.onload=function(){
+  try{var data=JSON.parse(r.result);if(Array.isArray(data)){store('h4virality',data);renderHist();alert('Backup importado ✓')}}
+  catch(e){alert('Arquivo inválido')}};r.readAsText(f)};
 </script></body></html>
